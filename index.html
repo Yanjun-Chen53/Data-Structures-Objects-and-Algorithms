@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Improving Binary Search Tree Performance with AVL Trees</title>
+<title>Improving Binary Search Tree Performance with AVL Trees and Red-Black Trees</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -126,7 +126,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
     <a class="nav-link active" href="./index.html" aria-current="page"> 
-<span class="menu-text">Home</span></a>
+<span class="menu-text">DSAN 5500 Project</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -147,10 +147,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract"><strong>Abstract</strong></a></li>
   <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction"><strong>1. Introduction</strong></a></li>
   <li><a href="#problem-with-standard-binary-search-trees" id="toc-problem-with-standard-binary-search-trees" class="nav-link" data-scroll-target="#problem-with-standard-binary-search-trees"><strong>2. Problem with Standard Binary Search Trees</strong></a></li>
-  <li><a href="#proposed-solution-avl-tree" id="toc-proposed-solution-avl-tree" class="nav-link" data-scroll-target="#proposed-solution-avl-tree"><strong>3. Proposed Solution: AVL Tree</strong></a></li>
-  <li><a href="#python-implementation" id="toc-python-implementation" class="nav-link" data-scroll-target="#python-implementation"><strong>4.Python Implementation</strong></a></li>
-  <li><a href="#unit-testing" id="toc-unit-testing" class="nav-link" data-scroll-target="#unit-testing"><strong>5. Unit Testing</strong></a></li>
-  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><strong>6. Conclusion</strong></a></li>
+  <li><a href="#proposed-solution-1-avl-tree" id="toc-proposed-solution-1-avl-tree" class="nav-link" data-scroll-target="#proposed-solution-1-avl-tree"><strong>3. Proposed Solution 1: AVL Tree</strong></a></li>
+  <li><a href="#avl-tree-python-implementation" id="toc-avl-tree-python-implementation" class="nav-link" data-scroll-target="#avl-tree-python-implementation"><strong>4. AVL Tree Python Implementation</strong></a></li>
+  <li><a href="#avl-tree-unit-testing" id="toc-avl-tree-unit-testing" class="nav-link" data-scroll-target="#avl-tree-unit-testing"><strong>5. AVL Tree Unit Testing</strong></a></li>
+  <li><a href="#proposed-solution-2-red-black-tree" id="toc-proposed-solution-2-red-black-tree" class="nav-link" data-scroll-target="#proposed-solution-2-red-black-tree"><strong>6. Proposed Solution 2: Red-Black Tree</strong></a></li>
+  <li><a href="#red-black-tree-python-implementation" id="toc-red-black-tree-python-implementation" class="nav-link" data-scroll-target="#red-black-tree-python-implementation"><strong>7. Red-Black Tree Python Implementation</strong></a></li>
+  <li><a href="#red-black-tree-unit-testing" id="toc-red-black-tree-unit-testing" class="nav-link" data-scroll-target="#red-black-tree-unit-testing"><strong>8. Red-Black Tree Unit Testing</strong></a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><strong>9. Conclusion</strong></a></li>
   </ul>
 </nav>
     </div>
@@ -159,7 +162,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Improving Binary Search Tree Performance with AVL Trees</h1>
+<h1 class="title">Improving Binary Search Tree Performance with AVL Trees and Red-Black Trees</h1>
 </div>
 
 
@@ -178,9 +181,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="abstract" class="level2">
 <h2 class="anchored" data-anchor-id="abstract"><strong>Abstract</strong></h2>
-<p>Binary Search Trees (BSTs) are widely used data structures that support efficient searching, insertion, and deletion operations. Under ideal conditions, these operations can be completed in O(logn) time because the tree remains balanced. However, a major weakness of a standard BST is that its performance depends heavily on the order in which elements are inserted. When values are inserted in sorted or nearly sorted order, the BST becomes skewed and degenerates into a structure similar to a linked list. In this case, the time complexity of core operations degrades from O(logn) to O(n), causing significant efficiency loss.</p>
-<p>This project investigates this limitation and proposes the use of an AVL Tree, a self-balancing version of the Binary Search Tree, as a solution. AVL Trees maintain balance by ensuring that the height difference between the left and right subtrees of every node remains within one. When imbalance occurs after insertion, the tree automatically performs rotations to restore balance.</p>
-<p>This report includes the implementation of an AVL Tree in Python, explanations of how balancing and rotations work, and a set of unit tests to verify correctness across different input cases. The results demonstrate that AVL Trees successfully preserve logarithmic performance even in worst-case insertion scenarios, making them a more reliable alternative to standard BSTs.</p>
+<p>Binary Search Trees (BSTs) are fundamental data structures that support efficient searching, insertion, and deletion operations. Under ideal conditions, these operations can be performed in O(logn) time when the tree remains balanced. However, a key limitation of standard BSTs is their dependence on insertion order. When elements are inserted in sorted or nearly sorted order, the tree becomes skewed and degenerates into a structure resembling a linked list. In such cases, the time complexity of core operations degrades from O(logn) to O(n), significantly reducing performance.</p>
+<p>To address this limitation, this project explores self-balancing binary search trees, specifically AVL Trees and Red-Black Trees. Both structures are designed to maintain tree balance automatically during insertion, ensuring that operation complexity remains logarithmic. AVL Trees enforce strict balance by maintaining a height difference of at most one between the left and right subtrees of every node. When imbalance occurs, rotations are performed immediately to restore balance. In contrast, Red-Black Trees adopt a more flexible approach by using node coloring and a set of balancing rules to ensure that the tree remains approximately balanced, reducing the frequency of rotations.</p>
+<p>This report includes the implementation of both AVL Trees and Red-Black Trees in Python, along with detailed explanations of their balancing mechanisms and rotation strategies. A series of unit tests is designed to verify correctness across multiple scenarios, including edge cases such as empty trees, sequential insertions, and duplicate handling. Performance observations highlight that both structures successfully maintain O(logn) time complexity even in worst-case insertion patterns.</p>
+<p>Furthermore, the project compares the trade-offs between the two approaches. AVL Trees provide faster lookups due to stricter balance, while Red-Black Trees offer improved insertion efficiency through fewer rotations. Overall, the findings demonstrate that self-balancing trees significantly improve reliability over standard BSTs and provide practical solutions for applications requiring consistent performance.</p>
 </section>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction"><strong>1. Introduction</strong></h2>
@@ -275,10 +279,10 @@ Note
 </div>
 </div>
 <p>This is a serious practical limitation because performance becomes unpredictable depending on input order.</p>
-<p>To solve this problem, more advanced versions of BSTs such as AVL Trees and Red-Black Trees were developed. This project focuses on AVL Trees because they provide a clear and strict balancing strategy that is suitable for understanding self-balancing tree behavior.</p>
+<p>To solve this problem, more advanced versions of BSTs such as AVL Trees and Red-Black Trees were developed.</p>
 </section>
-<section id="proposed-solution-avl-tree" class="level2">
-<h2 class="anchored" data-anchor-id="proposed-solution-avl-tree"><strong>3. Proposed Solution: AVL Tree</strong></h2>
+<section id="proposed-solution-1-avl-tree" class="level2">
+<h2 class="anchored" data-anchor-id="proposed-solution-1-avl-tree"><strong>3. Proposed Solution 1: AVL Tree</strong></h2>
 <p>An AVL Tree is a self-balancing Binary Search Tree designed to prevent this degeneration.</p>
 <p>The key rule of an AVL Tree is:</p>
 <blockquote class="blockquote">
@@ -322,9 +326,9 @@ Note
 </ol>
 <p>These rotations ensure that the height of the tree remains approximately O(logn), preserving efficient performance.</p>
 </section>
-<section id="python-implementation" class="level2">
-<h2 class="anchored" data-anchor-id="python-implementation"><strong>4.Python Implementation</strong></h2>
-<div id="f40687d7" class="cell" data-execution_count="1">
+<section id="avl-tree-python-implementation" class="level2">
+<h2 class="anchored" data-anchor-id="avl-tree-python-implementation"><strong>4. AVL Tree Python Implementation</strong></h2>
+<div id="1b4d8f16" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AVLNode:</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Node used in the AVL Tree."""</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    </span>
@@ -477,7 +481,8 @@ Note
 <span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a>            result.append(node.value)</span>
 <span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>._inorder(node.right, result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>Explanation of the Implementation</strong></p>
+<section id="explanation-of-the-implementation" class="level4">
+<h4 class="anchored" data-anchor-id="explanation-of-the-implementation"><strong>Explanation of the Implementation</strong></h4>
 <p>The implementation begins with a Node class, where each node stores four pieces of information:</p>
 <ul>
 <li>the value itself</li>
@@ -502,8 +507,9 @@ Note
 <li>Efficient logarithmic height</li>
 </ol>
 </section>
-<section id="unit-testing" class="level2">
-<h2 class="anchored" data-anchor-id="unit-testing"><strong>5. Unit Testing</strong></h2>
+</section>
+<section id="avl-tree-unit-testing" class="level2">
+<h2 class="anchored" data-anchor-id="avl-tree-unit-testing"><strong>5. AVL Tree Unit Testing</strong></h2>
 <p>To verify correctness, several unit tests were designed to ensure the AVL Tree handles different input scenarios.</p>
 <p>These tests verify:</p>
 <ul>
@@ -516,7 +522,7 @@ Note
 <li>inorder traversal</li>
 </ul>
 <p><strong>Unit Test Code</strong></p>
-<div id="5faaf61a" class="cell" data-execution_count="2">
+<div id="28ca7d92" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> unittest</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> TestAVLTree(unittest.TestCase):</span>
@@ -597,7 +603,7 @@ Note
 <p><strong>Outcome Example</strong></p>
 <p>The AVL Tree maintains sorted order while automatically balancing itself.</p>
 <p>Example:</p>
-<div id="33f997d6" class="cell" data-execution_count="3">
+<div id="1fe5ab87" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> AVLTree()</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> [<span class="dv">30</span>, <span class="dv">20</span>, <span class="dv">10</span>]:</span>
@@ -625,12 +631,458 @@ Note
 </div>
 </div>
 </section>
+<section id="proposed-solution-2-red-black-tree" class="level2">
+<h2 class="anchored" data-anchor-id="proposed-solution-2-red-black-tree"><strong>6. Proposed Solution 2: Red-Black Tree</strong></h2>
+<p>A Red-Black Tree is another type of self-balancing Binary Search Tree designed to maintain efficiency by enforcing a set of coloring rules.</p>
+<p>The key idea of a Red-Black Tree is:</p>
+<blockquote class="blockquote">
+<p>Each node is assigned a color (either red or black) and the tree maintains specific properties to ensure balance.</p>
+</blockquote>
+<section id="core-properties-of-a-red-black-tree" class="level4">
+<h4 class="anchored" data-anchor-id="core-properties-of-a-red-black-tree"><strong>6.1 Core Properties of a Red-Black Tree</strong></h4>
+<ol type="1">
+<li>Every node is either red or black.</li>
+<li>The root node is always black.</li>
+<li>No two red nodes can be adjacent (i.e., a red node cannot have a red parent or child).</li>
+<li>Every path from a node to its descendant null nodes contains the same number of black nodes.</li>
+</ol>
+<p>This number is called the black height.</p>
+</section>
+<section id="why-this-works" class="level4">
+<h4 class="anchored" data-anchor-id="why-this-works"><strong>6.2 Why This Works</strong></h4>
+<p>These rules ensure that the tree remains approximately balanced, preventing long skewed paths.</p>
+<p>Although the tree may not be perfectly balanced like an AVL Tree, its height is still guaranteed to be O(log n).</p>
+</section>
+<section id="rebalancing-after-insertion" class="level4">
+<h4 class="anchored" data-anchor-id="rebalancing-after-insertion"><strong>6.3 Rebalancing After Insertion</strong></h4>
+<p>When a new node is inserted, it is initially colored red.</p>
+<p>If this causes a violation of the Red-Black properties, the tree restores balance using:</p>
+<ul>
+<li>Recoloring: Adjusting the colors of nodes.</li>
+<li>Rotations: Restructuring parts of the tree.</li>
+</ul>
+</section>
+<section id="key-fix-up-cases" class="level4">
+<h4 class="anchored" data-anchor-id="key-fix-up-cases"><strong>6.4 Key Fix-Up Cases</strong></h4>
+<p>There are two main strategies depending on the situation:</p>
+<p><strong>Case 1: Recoloring (Uncle is Red)</strong></p>
+<p>If the parent and uncle of the inserted node are both red:</p>
+<ul>
+<li>Recolor parent and uncle to black</li>
+<li>Recolor grandparent to red</li>
+<li>Continue fixing upward if needed</li>
+</ul>
+<p><strong>Case 2: Rotations (Uncle is Black)</strong></p>
+<p>If the uncle is black, rotations are required:</p>
+<ul>
+<li>Left Rotation: Used when the tree becomes right-heavy</li>
+<li>Right Rotation: Used when the tree becomes left-heavy</li>
+<li>Left-Right Rotation: When a left subtree is right-heavy</li>
+<li>Right-Left Rotation: When a right subtree is left-heavy</li>
+</ul>
+</section>
+</section>
+<section id="red-black-tree-python-implementation" class="level2">
+<h2 class="anchored" data-anchor-id="red-black-tree-python-implementation"><strong>7. Red-Black Tree Python Implementation</strong></h2>
+<div id="55550f3c" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RBNode:</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Node used in the Red-Black Tree."""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, value, color<span class="op">=</span><span class="st">"red"</span>):</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.value <span class="op">=</span> value</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.left <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.right <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.parent <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.color <span class="op">=</span> color   <span class="co"># "red" or "black"</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RedBlackTree:</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Self-balancing Binary Search Tree (Red-Black Tree)."""</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.NIL <span class="op">=</span> RBNode(<span class="va">None</span>, color<span class="op">=</span><span class="st">"black"</span>)  <span class="co"># sentinel node</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.NIL.left <span class="op">=</span> <span class="va">self</span>.NIL</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.NIL.right <span class="op">=</span> <span class="va">self</span>.NIL</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.NIL.parent <span class="op">=</span> <span class="va">self</span>.NIL</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.root <span class="op">=</span> <span class="va">self</span>.NIL</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Utility</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> is_red(<span class="va">self</span>, node):</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> node <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> node.color <span class="op">==</span> <span class="st">"red"</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Rotations</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> left_rotate(<span class="va">self</span>, x):</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> x.right</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>        x.right <span class="op">=</span> y.left</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> y.left <span class="op">!=</span> <span class="va">self</span>.NIL:</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>            y.left.parent <span class="op">=</span> x</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>        y.parent <span class="op">=</span> x.parent</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> x.parent <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.root <span class="op">=</span> y</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> x <span class="op">==</span> x.parent.left:</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>            x.parent.left <span class="op">=</span> y</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>            x.parent.right <span class="op">=</span> y</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>        y.left <span class="op">=</span> x</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>        x.parent <span class="op">=</span> y</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> right_rotate(<span class="va">self</span>, y):</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> y.left</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>        y.left <span class="op">=</span> x.right</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> x.right <span class="op">!=</span> <span class="va">self</span>.NIL:</span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>            x.right.parent <span class="op">=</span> y</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>        x.parent <span class="op">=</span> y.parent</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> y.parent <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.root <span class="op">=</span> x</span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> y <span class="op">==</span> y.parent.right:</span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a>            y.parent.right <span class="op">=</span> x</span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>            y.parent.left <span class="op">=</span> x</span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>        x.right <span class="op">=</span> y</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>        y.parent <span class="op">=</span> x</span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Insert</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> insert(<span class="va">self</span>, value):</span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Public insert method."""</span></span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a>        new_node <span class="op">=</span> RBNode(value)</span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>        new_node.left <span class="op">=</span> <span class="va">self</span>.NIL</span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a>        new_node.right <span class="op">=</span> <span class="va">self</span>.NIL</span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a>        parent <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>        current <span class="op">=</span> <span class="va">self</span>.root</span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a>        <span class="co"># BST insert</span></span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> current <span class="op">!=</span> <span class="va">self</span>.NIL:</span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>            parent <span class="op">=</span> current</span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> value <span class="op">&lt;</span> current.value:</span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a>                current <span class="op">=</span> current.left</span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a>            <span class="cf">elif</span> value <span class="op">&gt;</span> current.value:</span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a>                current <span class="op">=</span> current.right</span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span>  <span class="co"># no duplicates</span></span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a>        new_node.parent <span class="op">=</span> parent</span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> parent <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.root <span class="op">=</span> new_node</span>
+<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> value <span class="op">&lt;</span> parent.value:</span>
+<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a>            parent.left <span class="op">=</span> new_node</span>
+<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a>            parent.right <span class="op">=</span> new_node</span>
+<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Fix tree</span></span>
+<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>._fix_insert(new_node)</span>
+<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _fix_insert(<span class="va">self</span>, node):</span>
+<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> node <span class="op">!=</span> <span class="va">self</span>.root <span class="kw">and</span> node.parent.color <span class="op">==</span> <span class="st">"red"</span>:</span>
+<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> node.parent <span class="op">==</span> node.parent.parent.left:</span>
+<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a>                uncle <span class="op">=</span> node.parent.parent.right</span>
+<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a>                <span class="co"># Case 1: uncle is red</span></span>
+<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> uncle.color <span class="op">==</span> <span class="st">"red"</span>:</span>
+<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a>                    node.parent.color <span class="op">=</span> <span class="st">"black"</span></span>
+<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a>                    uncle.color <span class="op">=</span> <span class="st">"black"</span></span>
+<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a>                    node.parent.parent.color <span class="op">=</span> <span class="st">"red"</span></span>
+<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a>                    node <span class="op">=</span> node.parent.parent</span>
+<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a>                <span class="cf">else</span>:</span>
+<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a>                    <span class="co"># Case 2: triangle</span></span>
+<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> node <span class="op">==</span> node.parent.right:</span>
+<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a>                        node <span class="op">=</span> node.parent</span>
+<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a>                        <span class="va">self</span>.left_rotate(node)</span>
+<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a>                    <span class="co"># Case 3: line</span></span>
+<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a>                    node.parent.color <span class="op">=</span> <span class="st">"black"</span></span>
+<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a>                    node.parent.parent.color <span class="op">=</span> <span class="st">"red"</span></span>
+<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a>                    <span class="va">self</span>.right_rotate(node.parent.parent)</span>
+<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a>                uncle <span class="op">=</span> node.parent.parent.left</span>
+<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a>                <span class="co"># Mirror cases</span></span>
+<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> uncle.color <span class="op">==</span> <span class="st">"red"</span>:</span>
+<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a>                    node.parent.color <span class="op">=</span> <span class="st">"black"</span></span>
+<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a>                    uncle.color <span class="op">=</span> <span class="st">"black"</span></span>
+<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a>                    node.parent.parent.color <span class="op">=</span> <span class="st">"red"</span></span>
+<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a>                    node <span class="op">=</span> node.parent.parent</span>
+<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a>                <span class="cf">else</span>:</span>
+<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> node <span class="op">==</span> node.parent.left:</span>
+<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a>                        node <span class="op">=</span> node.parent</span>
+<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a>                        <span class="va">self</span>.right_rotate(node)</span>
+<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a>                    node.parent.color <span class="op">=</span> <span class="st">"black"</span></span>
+<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a>                    node.parent.parent.color <span class="op">=</span> <span class="st">"red"</span></span>
+<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a>                    <span class="va">self</span>.left_rotate(node.parent.parent)</span>
+<span id="cb7-138"><a href="#cb7-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-139"><a href="#cb7-139" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.root.color <span class="op">=</span> <span class="st">"black"</span></span>
+<span id="cb7-140"><a href="#cb7-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-141"><a href="#cb7-141" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Search</span></span>
+<span id="cb7-142"><a href="#cb7-142" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> search(<span class="va">self</span>, value):</span>
+<span id="cb7-143"><a href="#cb7-143" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Return True if value exists."""</span></span>
+<span id="cb7-144"><a href="#cb7-144" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>._search(<span class="va">self</span>.root, value)</span>
+<span id="cb7-145"><a href="#cb7-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-146"><a href="#cb7-146" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _search(<span class="va">self</span>, node, value):</span>
+<span id="cb7-147"><a href="#cb7-147" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> node <span class="op">==</span> <span class="va">self</span>.NIL:</span>
+<span id="cb7-148"><a href="#cb7-148" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb7-149"><a href="#cb7-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-150"><a href="#cb7-150" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> value <span class="op">==</span> node.value:</span>
+<span id="cb7-151"><a href="#cb7-151" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb7-152"><a href="#cb7-152" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> value <span class="op">&lt;</span> node.value:</span>
+<span id="cb7-153"><a href="#cb7-153" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">self</span>._search(node.left, value)</span>
+<span id="cb7-154"><a href="#cb7-154" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb7-155"><a href="#cb7-155" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">self</span>._search(node.right, value)</span>
+<span id="cb7-156"><a href="#cb7-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-157"><a href="#cb7-157" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Traversal</span></span>
+<span id="cb7-158"><a href="#cb7-158" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> inorder(<span class="va">self</span>):</span>
+<span id="cb7-159"><a href="#cb7-159" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Return sorted values."""</span></span>
+<span id="cb7-160"><a href="#cb7-160" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> []</span>
+<span id="cb7-161"><a href="#cb7-161" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>._inorder(<span class="va">self</span>.root, result)</span>
+<span id="cb7-162"><a href="#cb7-162" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> result</span>
+<span id="cb7-163"><a href="#cb7-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-164"><a href="#cb7-164" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _inorder(<span class="va">self</span>, node, result):</span>
+<span id="cb7-165"><a href="#cb7-165" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> node <span class="op">!=</span> <span class="va">self</span>.NIL:</span>
+<span id="cb7-166"><a href="#cb7-166" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>._inorder(node.left, result)</span>
+<span id="cb7-167"><a href="#cb7-167" aria-hidden="true" tabindex="-1"></a>            result.append(node.value)</span>
+<span id="cb7-168"><a href="#cb7-168" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>._inorder(node.right, result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="explanation-of-the-implementation-1" class="level4">
+<h4 class="anchored" data-anchor-id="explanation-of-the-implementation-1"><strong>Explanation of the Implementation</strong></h4>
+<p>The implementation starts with a RBNode class, where each node stores:</p>
+<ul>
+<li>the value</li>
+<li>references to its left and right children</li>
+<li>a reference to its parent</li>
+<li>a color (red or black)</li>
+</ul>
+<p>A special sentinel node (NIL) is used to represent all leaf nodes, which simplifies edge-case handling and ensures that every leaf is black.</p>
+<p>The RedBlackTree class manages insertion, balancing, searching, and traversal.</p>
+<p><strong>Insertion Process</strong></p>
+<p>Insertion begins as a standard Binary Search Tree (BST) insertion.</p>
+<p>A new node is added in the correct position and is initially colored red.</p>
+<p>However, inserting a red node may violate Red-Black Tree properties, especially if its parent is also red. To fix this, the _fix_insert method is called.</p>
+<p><strong>Balancing (Fixing Violations)</strong></p>
+<p>The _fix_insert method restores the Red-Black properties using two main techniques:</p>
+<ul>
+<li>Recoloring (changing node colors)</li>
+<li>Rotations (left and right rotations)</li>
+</ul>
+<p>There are three main cases:</p>
+<ul>
+<li>Uncle is red: Recolor the parent and uncle to black, and the grandparent to red, then continue fixing upward.</li>
+<li>Triangle case (left-right or right-left): Perform a rotation to convert it into a straight-line case.</li>
+<li>Line case (left-left or right-right): Perform a rotation on the grandparent and adjust colors.</li>
+</ul>
+<p>After all fixes, the root is always recolored to black.</p>
+<p><strong>Search Operation</strong></p>
+<p>The search method follows standard BST logic:</p>
+<ul>
+<li>If the value matches the current node, return True</li>
+<li>If smaller, search the left subtree</li>
+<li>If larger, search the right subtree</li>
+</ul>
+<p>This guarantees efficient lookup in O(log n) time due to balancing.</p>
+<p><strong>Traversal</strong></p>
+<p>The inorder traversal visits nodes in:</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<pre class="text"><code>left → root → right</code></pre>
+</div>
+</div>
+<p>This returns all values in sorted order, confirming that the tree maintains the BST property.</p>
+</section>
+</section>
+<section id="red-black-tree-unit-testing" class="level2">
+<h2 class="anchored" data-anchor-id="red-black-tree-unit-testing"><strong>8. Red-Black Tree Unit Testing</strong></h2>
+<p>To verify correctness, several unit tests were designed to ensure the Red-Black Tree handles different input scenarios.</p>
+<p>These tests verify:</p>
+<ul>
+<li>empty tree behavior</li>
+<li>single insertion</li>
+<li>multiple insertions</li>
+<li>search functionality</li>
+<li>duplicate handling</li>
+<li>root is always black</li>
+<li>no red-red violations</li>
+<li>consistent black height</li>
+<li>inorder traversal produces sorted output</li>
+</ul>
+<div id="a8286d0e" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> unittest</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> TestRedBlackTree(unittest.TestCase):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_empty_tree(<span class="va">self</span>):</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertEqual(tree.inorder(), [])</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertFalse(tree.search(<span class="dv">10</span>))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_single_insert(<span class="va">self</span>):</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        tree.insert(<span class="dv">10</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertEqual(tree.inorder(), [<span class="dv">10</span>])</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(tree.search(<span class="dv">10</span>))</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_multiple_insert(<span class="va">self</span>):</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">50</span>]:</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertEqual(tree.inorder(), [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">50</span>])</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_search(<span class="va">self</span>):</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">15</span>, <span class="dv">10</span>, <span class="dv">20</span>]:</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(tree.search(<span class="dv">10</span>))</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(tree.search(<span class="dv">20</span>))</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertFalse(tree.search(<span class="dv">99</span>))</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_duplicates(<span class="va">self</span>):</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>        tree.insert(<span class="dv">10</span>)</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>        tree.insert(<span class="dv">10</span>)</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertEqual(tree.inorder(), [<span class="dv">10</span>])</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Red-Black Properties</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_root_is_black(<span class="va">self</span>):</span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>]:</span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertEqual(tree.root.color, <span class="st">"black"</span>)</span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_no_consecutive_red(<span class="va">self</span>):</span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">15</span>, <span class="dv">5</span>]:</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(<span class="va">self</span>.check_no_red_red(tree.root, tree.NIL))</span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> check_no_red_red(<span class="va">self</span>, node, NIL):</span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> node <span class="op">==</span> NIL:</span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> node.color <span class="op">==</span> <span class="st">"red"</span>:</span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> node.left.color <span class="op">==</span> <span class="st">"red"</span> <span class="kw">or</span> node.right.color <span class="op">==</span> <span class="st">"red"</span>:</span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (<span class="va">self</span>.check_no_red_red(node.left, NIL) <span class="kw">and</span></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a>                <span class="va">self</span>.check_no_red_red(node.right, NIL))</span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_black_height(<span class="va">self</span>):</span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">15</span>, <span class="dv">5</span>, <span class="dv">1</span>]:</span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.get_black_height(tree.root, tree.NIL)</span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> get_black_height(<span class="va">self</span>, node, NIL):</span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> node <span class="op">==</span> NIL:</span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a>        left <span class="op">=</span> <span class="va">self</span>.get_black_height(node.left, NIL)</span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>        right <span class="op">=</span> <span class="va">self</span>.get_black_height(node.right, NIL)</span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertEqual(left, right)</span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> left <span class="op">+</span> (<span class="dv">1</span> <span class="cf">if</span> node.color <span class="op">==</span> <span class="st">"black"</span> <span class="cf">else</span> <span class="dv">0</span>)</span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_balancing_case_1(<span class="va">self</span>):</span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>]: </span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(tree.search(<span class="dv">20</span>))</span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_balancing_case_2(<span class="va">self</span>):</span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">30</span>, <span class="dv">20</span>, <span class="dv">10</span>]:  </span>
+<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(tree.search(<span class="dv">20</span>))</span>
+<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_balancing_case_3(<span class="va">self</span>):</span>
+<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">30</span>, <span class="dv">10</span>, <span class="dv">20</span>]:  </span>
+<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(tree.search(<span class="dv">20</span>))</span>
+<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_balancing_case_4(<span class="va">self</span>):</span>
+<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>        tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> value <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">20</span>]:  </span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>            tree.insert(value)</span>
+<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.assertTrue(tree.search(<span class="dv">20</span>))</span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">'__main__'</span>:</span>
+<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a>    unittest.main(argv<span class="op">=</span>[<span class="st">''</span>], exit<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Outcome Example</strong></p>
+<p>The Red-Black Tree maintains sorted order while automatically preserving balance through coloring and rotations.</p>
+<div id="71cca7b1" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> RedBlackTree()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> [<span class="dv">30</span>, <span class="dv">20</span>, <span class="dv">10</span>]:</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    tree.insert(x)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(tree.inorder())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[10, 20, 30]</code></pre>
+</div>
+</div>
+<p>Although the values are inserted in descending order (which would create a skewed tree in a standard BST), the Red-Black Tree:</p>
+<ul>
+<li>performs rotations</li>
+<li>applies recoloring</li>
+</ul>
+<p>to maintain balance.</p>
+<p>As a result:</p>
+<ul>
+<li>the tree avoids degeneration</li>
+<li>inorder traversal still returns a sorted sequence</li>
+<li>operations remain O(log n)</li>
+</ul>
+</section>
 <section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion"><strong>6. Conclusion</strong></h2>
-<p>This project explored a key limitation of the standard Binary Search Tree (BST): its inability to maintain balance automatically. Although BSTs are theoretically efficient, their performance can degrade significantly when elements are inserted in sorted order, causing the tree to become highly skewed and behave like a linked list.</p>
-<p>To address this issue, an AVL Tree was implemented as a self-balancing alternative. By maintaining a strict balance condition and applying rotations when necessary, the AVL Tree ensures that the height of the tree remains logarithmic. As a result, search and insertion operations consistently achieve O(log n) time complexity.</p>
-<p>The unit tests confirmed that the AVL Tree handles worst-case scenarios, random inputs, and edge cases correctly. In particular, the tree remained balanced even under sorted insertions, demonstrating its robustness compared to a standard BST.</p>
-<p>Overall, this project highlights the importance of choosing appropriate data structures in practical applications. While BSTs are simple and useful for understanding basic concepts, self-balancing trees such as AVL Trees provide significantly better performance guarantees in real-world situations where input order cannot be controlled.</p>
+<h2 class="anchored" data-anchor-id="conclusion"><strong>9. Conclusion</strong></h2>
+<p>This project examined a key limitation of the standard Binary Search Tree (BST): its inability to maintain balance automatically. While BSTs are conceptually simple and efficient under ideal conditions, their performance is highly sensitive to insertion order. When elements are inserted in sorted or nearly sorted sequences, the tree becomes skewed and degrades into a structure similar to a linked list, resulting in a significant loss of efficiency.</p>
+<p>To overcome this issue, two self-balancing tree structures—AVL Trees and Red-Black Trees—were implemented and analyzed. Both approaches ensure that the height of the tree remains logarithmic, thereby preserving O(logn) time complexity for search and insertion operations. However, they achieve balance through different strategies. AVL Trees enforce strict height balancing, performing rotations immediately when imbalance occurs, which leads to faster lookup performance. In contrast, Red-Black Trees use a more flexible balancing mechanism based on node coloring and structural rules, reducing the number of rotations and improving insertion efficiency.</p>
+<p>The unit tests confirmed that both implementations handle a wide range of scenarios correctly, including worst-case insertion orders, random inputs, and edge cases such as empty trees and duplicate values. In particular, both structures maintained balance under sorted insertions, demonstrating their robustness compared to a standard BST.</p>
+<p>A key insight from this project is the trade-off between strict and flexible balancing. AVL Trees provide tighter balance and potentially faster searches, while Red-Black Trees offer better performance for frequent insertions due to fewer rebalancing operations. This highlights that the choice of data structure should depend on the specific requirements of an application.</p>
+<p>Overall, this project emphasizes the importance of selecting appropriate data structures in practice. While BSTs are valuable for understanding fundamental concepts, self-balancing trees such as AVL Trees and Red-Black Trees provide more reliable and consistent performance in real-world scenarios where input order is unpredictable.</p>
 
 
 </section>
